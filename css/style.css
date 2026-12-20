@@ -356,3 +356,6 @@ legend { font-weight: 600; font-size: .9rem; padding: 0 6px; }
 
 /* Hinweis der Antwortprüfung */
 .hint { margin-top: 8px; font-size: .92rem; font-weight: 600; color: var(--warn); }
+
+/* Übersetzung unter dem Beispielsatz */
+.ex-tr { display: block; font-style: normal; font-size: .82rem; color: var(--muted); margin-top: 2px; }

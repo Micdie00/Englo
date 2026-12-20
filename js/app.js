@@ -281,7 +281,7 @@ function renderCategory(id) {
       const lv = store.level(w.id);
       return `<li>
         <span class="lv lv-${lv}" title="${labels[lv]}"></span>
-        <div class="wl-main"><b>${esc(w.de)}</b><span>${esc(w.en)}${w.pos ? ` <em class="pos">${POS_LABEL[w.pos] || ''}</em>` : ''}${w.level && !c.level ? ` <em class="pos">${w.level}</em>` : ''}</span>${w.ex ? `<button class="wl-ex" data-say="${esc(w.ex)}" title="Vorlesen">„${esc(w.ex)}“</button>` : ''}${w.note ? `<small class="note">${esc(w.note)}</small>` : ''}</div>
+        <div class="wl-main"><b>${esc(w.de)}</b><span>${esc(w.en)}${w.pos ? ` <em class="pos">${POS_LABEL[w.pos] || ''}</em>` : ''}${w.level && !c.level ? ` <em class="pos">${w.level}</em>` : ''}</span>${w.ex ? `<button class="wl-ex" data-say="${esc(w.ex)}" title="Vorlesen">„${esc(w.ex)}“</button>${w.exTr ? `<small class="ex-tr">${esc(w.exTr)}</small>` : ''}` : ''}${w.note ? `<small class="note">${esc(w.note)}</small>` : ''}</div>
         <button class="icon-btn" data-say="${esc(vocabAnswers(w.en)[0])}" aria-label="Vorlesen">🔊</button>
         ${isCustom ? `<button class="icon-btn" data-del="${w.id}" aria-label="Löschen">🗑️</button>` : ''}
       </li>`;
@@ -476,7 +476,7 @@ function vocabReveal(it) {
   return `<div class="reveal">
     <div class="rv-word"><b>${esc(it.en)}</b> <button class="icon-btn" data-say="${esc(main)}" aria-label="Vorlesen">🔊</button></div>
     <div class="rv-de">${esc(it.de)}</div>
-    ${it.ex ? `<div class="rv-ex">„${esc(it.ex)}“ <button class="icon-btn sm" data-say="${esc(it.ex)}" aria-label="Beispiel vorlesen">🔊</button></div>` : ''}
+    ${it.ex ? `<div class="rv-ex">„${esc(it.ex)}“ <button class="icon-btn sm" data-say="${esc(it.ex)}" aria-label="Beispiel vorlesen">🔊</button>${it.exTr ? `<small class="ex-tr">${esc(it.exTr)}</small>` : ''}</div>` : ''}
     ${it.note ? `<div class="rv-note">💡 ${esc(it.note)}</div>` : ''}
   </div>`;
 }

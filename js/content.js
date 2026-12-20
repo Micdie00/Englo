@@ -69,11 +69,14 @@ export async function setCourse(id) {
 function build(c, data) {
   const P = c.prefix;
   const fold = !!P;
+  // Übersetzung der Beispielsätze (nur Kurse mit Ausgangssprache ≠ Deutsch)
+  const exTrMap = new Map((data.exampleTranslations || '').split('\n').filter(Boolean).map(l => l.split('\t')));
+  const exTr = ex => (ex && exTrMap.get(ex)) || '';
   const categories = (data.vocabCategories || []).map(cat => ({
     id: cat.id,
     name: cat.name,
     icon: cat.icon,
-    words: cat.words.map(([de, en, ex, note]) => ({ id: `${P}v:${cat.id}:${slug(de, fold)}`, kind: 'vocab', cat: cat.id, de, en, ex, note })),
+    words: cat.words.map(([de, en, ex, note]) => ({ id: `${P}v:${cat.id}:${slug(de, fold)}`, kind: 'vocab', cat: cat.id, de, en, ex, exTr: exTr(ex), note })),
   }));
 
   const LEVELS = data.LEVELS || [];
@@ -84,7 +87,7 @@ function build(c, data) {
       id, level: lv, name: `${lv} · ${LEVEL_INFO[lv][0]}`, icon: LEVEL_INFO[lv][1],
       words: (data.levelLists?.[lv] || '').split('\n').filter(Boolean).map((line, i) => {
         const [en, pos, de] = line.split('\t');
-        return { id: `${P}l:${lv}:${slug(en, fold)}:${pos}`, kind: 'vocab', cat: id, level: lv, de, en, pos, ex: examples[i] || '' };
+        return { id: `${P}l:${lv}:${slug(en, fold)}:${pos}`, kind: 'vocab', cat: id, level: lv, de, en, pos, ex: examples[i] || '', exTr: exTr(examples[i]) };
       }),
     };
   });

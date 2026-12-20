@@ -6,7 +6,7 @@ Die Sprache wechselst du auf der Startseite oder unter **Mehr**. Jede Sprache ha
 
 ## Inhalt Spanisch (Ausgangssprache Englisch, Spanien)
 
-- **1.222 Wörter nach Niveau A1–B1** mit englischer Übersetzung, Thema und Beispielsatz; Nomen immer mit Artikel
+- **1.222 Wörter nach Niveau A1–B1** mit englischer Übersetzung, Thema und Beispielsatz (Beispielsatz ebenfalls auf Englisch übersetzt); Nomen immer mit Artikel
 - **Grundbausteine** (106): Artikel (el/la/los/las), Pronomen, Possessiv- und Demonstrativwörter, Fragewörter, Präpositionen, Bindewörter
 - **Alphabet & Aussprache** (31) und **Zahlen** (71): Buchstabennamen, 0 bis 1.000.000, Jahreszahlen, Ordnungszahlen
 - **Die 100 wichtigsten Verben** mit Beispielsatz und den unregelmäßigen Formen als Hinweis
