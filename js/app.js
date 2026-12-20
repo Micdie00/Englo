@@ -403,17 +403,34 @@ function textInput(placeholder = 'Deine Antwort …', value = '', multiline = fa
   return field + keys;
 }
 
-// Sonderzeichen an der Cursorposition einfügen (Fokus bleibt im Feld, Tastatur bleibt offen)
+// Sonderzeichen an der Cursorposition einfügen (Fokus bleibt im Feld, Tastatur bleibt offen).
+// Android-Tastaturen (Gboard …) halten das gerade getippte Wort als „Komposition“. Würde man
+// value direkt überschreiben, verwirft/ersetzt die Tastatur danach Buchstaben. Darum: Komposition
+// zuerst abschließen (kurz blur/focus) und dann wie echtes Tippen per insertText einfügen.
+let composing = false;
+document.addEventListener('compositionstart', () => { composing = true; });
+document.addEventListener('compositionend', () => { composing = false; });
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-ins]');
   if (!b) return;
   e.preventDefault();
   const inp = $('#ans');
   if (!inp || inp.readOnly) return;
-  const { selectionStart: a = inp.value.length, selectionEnd: z = inp.value.length } = inp;
-  inp.value = inp.value.slice(0, a) + b.dataset.ins + inp.value.slice(z);
-  inp.setSelectionRange(a + 1, a + 1);
-  inp.focus();
+  if (document.activeElement !== inp || composing) {
+    const pos = document.activeElement === inp ? inp.selectionEnd : inp.value.length;
+    inp.blur();          // beendet die Komposition, das Wort bleibt stehen
+    composing = false;
+    inp.focus();
+    inp.setSelectionRange(pos, pos);
+  }
+  const ch = b.dataset.ins;
+  let ok = false;
+  try { ok = document.execCommand('insertText', false, ch); } catch { ok = false; }
+  if (!ok) {
+    const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a;
+    inp.setRangeText(ch, a, z, 'end');
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+  }
 });
 
 // Hinweise der Antwortprüfung (Spanisch: Akzente, Artikel)
