@@ -227,6 +227,78 @@ export const grammarTopics = [
     ]
   },
   {
+    id: 'top-verbs', group: 'basics', title: 'The 20 most important verbs (present tense)', level: 'A1',
+    explain: `
+<p>These verbs make up a huge part of everyday Spanish. Learn all six forms by heart – most of them are irregular.</p>
+<table>
+<tr><th></th><th>ser</th><th>estar</th><th>tener</th><th>ir</th><th>hacer</th></tr>
+<tr><td>yo</td><td>soy</td><td>estoy</td><td>tengo</td><td>voy</td><td>hago</td></tr>
+<tr><td>tú</td><td>eres</td><td>estás</td><td>tienes</td><td>vas</td><td>haces</td></tr>
+<tr><td>él/ella/usted</td><td>es</td><td>está</td><td>tiene</td><td>va</td><td>hace</td></tr>
+<tr><td>nosotros</td><td>somos</td><td>estamos</td><td>tenemos</td><td>vamos</td><td>hacemos</td></tr>
+<tr><td>vosotros</td><td>sois</td><td>estáis</td><td>tenéis</td><td>vais</td><td>hacéis</td></tr>
+<tr><td>ellos/ustedes</td><td>son</td><td>están</td><td>tienen</td><td>van</td><td>hacen</td></tr>
+</table>
+<table>
+<tr><th></th><th>poder</th><th>querer</th><th>decir</th><th>venir</th><th>saber</th></tr>
+<tr><td>yo</td><td>puedo</td><td>quiero</td><td>digo</td><td>vengo</td><td>sé</td></tr>
+<tr><td>tú</td><td>puedes</td><td>quieres</td><td>dices</td><td>vienes</td><td>sabes</td></tr>
+<tr><td>él/ella/usted</td><td>puede</td><td>quiere</td><td>dice</td><td>viene</td><td>sabe</td></tr>
+<tr><td>nosotros</td><td>podemos</td><td>queremos</td><td>decimos</td><td>venimos</td><td>sabemos</td></tr>
+<tr><td>vosotros</td><td>podéis</td><td>queréis</td><td>decís</td><td>venís</td><td>sabéis</td></tr>
+<tr><td>ellos/ustedes</td><td>pueden</td><td>quieren</td><td>dicen</td><td>vienen</td><td>saben</td></tr>
+</table>
+<h4>Only the yo-form is irregular</h4>
+<p><i>ver → veo, dar → doy, poner → pongo, salir → salgo, traer → traigo, conocer → conozco, conducir → conduzco</i></p>
+<h4>Regular models</h4>
+<p><b>hablar</b>: hablo, hablas, habla, hablamos, habláis, hablan · <b>comer</b>: como, comes, come, comemos, coméis, comen · <b>vivir</b>: vivo, vives, vive, vivimos, vivís, viven</p>
+<p>Tip: the subject pronoun is usually left out – the verb ending already tells you who: <i>Tengo hambre</i> (I'm hungry).</p>`,
+    ex: [
+      { t: 'gap', q: "Yo ___ de Austria. (ser)", a: ["soy"], ex: "ser: soy." },
+      { t: 'gap', q: "¿Tú ___ estudiante? (ser)", a: ["eres"], ex: "ser: eres." },
+      { t: 'gap', q: "Nosotros ___ amigos. (ser)", a: ["somos"], ex: "ser: somos." },
+      { t: 'gap', q: "¿Vosotros ___ españoles? (ser)", a: ["sois"], ex: "ser: sois." },
+      { t: 'gap', q: "Yo ___ en casa. (estar)", a: ["estoy"], ex: "estar: estoy." },
+      { t: 'gap', q: "¿Cómo ___ (tú)? (estar)", a: ["estás"], ex: "estar: estás." },
+      { t: 'gap', q: "Mis padres ___ de vacaciones. (estar)", a: ["están"], ex: "estar: están." },
+      { t: 'gap', q: "¿___ (tú) hermanos? (tener)", a: ["tienes"], ex: "tener: tienes (e → ie)." },
+      { t: 'gap', q: "Nosotros ___ un perro. (tener)", a: ["tenemos"], ex: "tener: tenemos." },
+      { t: 'gap', q: "Yo ___ al trabajo en metro. (ir)", a: ["voy"], ex: "ir: voy." },
+      { t: 'gap', q: "¿Adónde ___ vosotros? (ir)", a: ["vais"], ex: "ir: vais." },
+      { t: 'gap', q: "Ellos ___ a la playa. (ir)", a: ["van"], ex: "ir: van." },
+      { t: 'gap', q: "Yo ___ los deberes. (hacer)", a: ["hago"], ex: "hacer: hago." },
+      { t: 'gap', q: "¿Qué ___ tu hermana? (hacer)", a: ["hace"], ex: "hacer: hace." },
+      { t: 'gap', q: "¿___ (yo) abrir la ventana? (poder)", a: ["puedo"], ex: "poder: puedo (o → ue)." },
+      { t: 'gap', q: "Nosotros no ___ venir. (poder)", a: ["podemos"], ex: "No stem change in nosotros." },
+      { t: 'gap', q: "¿Qué ___ (tú) beber? (querer)", a: ["quieres"], ex: "querer: quieres (e → ie)." },
+      { t: 'gap', q: "Yo siempre ___ la verdad. (decir)", a: ["digo"], ex: "decir: digo." },
+      { t: 'gap', q: "¿Qué ___ el profesor? (decir)", a: ["dice"], ex: "decir: dice." },
+      { t: 'gap', q: "Yo ___ mañana. (venir)", a: ["vengo"], ex: "venir: vengo." },
+      { t: 'gap', q: "¿___ (tú) a la fiesta? (venir)", a: ["vienes"], ex: "venir: vienes." },
+      { t: 'gap', q: "Yo no ___ nadar. (saber)", a: ["sé"], ex: "saber: sé (with accent)." },
+      { t: 'gap', q: "Yo ___ la tele por la noche. (ver)", a: ["veo"], ex: "ver: veo." },
+      { t: 'gap', q: "Yo te ___ mi número. (dar)", a: ["doy"], ex: "dar: doy." },
+      { t: 'gap', q: "Yo ___ la mesa. (poner)", a: ["pongo"], ex: "poner: pongo." },
+      { t: 'gap', q: "Yo ___ de casa a las ocho. (salir)", a: ["salgo"], ex: "salir: salgo." },
+      { t: 'gap', q: "Yo ___ a tu hermano. (conocer)", a: ["conozco"], ex: "conocer: conozco." },
+      { t: 'gap', q: "Vosotros ___ muy bien español. (hablar)", a: ["habláis"], ex: "-ar: habláis." },
+      { t: 'gap', q: "Nosotros ___ a las dos. (comer)", a: ["comemos"], ex: "-er: comemos." },
+      { t: 'gap', q: "Mis abuelos ___ en un pueblo. (vivir)", a: ["viven"], ex: "-ir: viven." },
+      { t: 'mc', q: "Ellos ___ muy simpáticos.", o: ["son", "están", "sois"], c: 0, ex: "Character → ser: son." },
+      { t: 'mc', q: "Yo ___ hambre.", o: ["soy", "estoy", "tengo"], c: 2, ex: "tener hambre = to be hungry." },
+      { t: 'mc', q: "¿Dónde ___ el baño?", o: ["es", "está", "hay"], c: 1, ex: "Location of a specific thing → estar." },
+      { t: 'fix', q: "Yo hace la cena.", a: ["Yo hago la cena.", "Hago la cena."], ex: "hacer: yo hago." },
+      { t: 'fix', q: "Yo no sabo.", a: ["Yo no sé.", "No sé."], ex: "saber: yo sé." },
+      { t: 'fix', q: "Nosotros vamos a la playa y tú vamos también.", a: ["Nosotros vamos a la playa y tú vas también.", "Vamos a la playa y tú vas también."], ex: "tú → vas." },
+      { t: 'tr', q: "I have two children.", a: ["Tengo dos hijos.", "Yo tengo dos hijos."], ex: "tener: tengo." },
+      { t: 'tr', q: "Where are you going? (tú)", a: ["¿Adónde vas?", "¿Dónde vas?", "¿Adónde vas tú?", "¿A dónde vas?"], ex: "ir: vas; ¿adónde? = where to?" },
+      { t: 'tr', q: "I don't know.", a: ["No sé.", "No lo sé.", "Yo no sé.", "Yo no lo sé."], ex: "saber: sé." },
+      { t: 'tr', q: "Can you help me? (tú)", a: ["¿Puedes ayudarme?", "¿Me puedes ayudar?"], ex: "poder: puedes + infinitive." },
+      { t: 'tr', q: "We want to eat.", a: ["Queremos comer.", "Nosotros queremos comer."], ex: "querer: queremos." },
+      { t: 'tr', q: "She says that it is late.", a: ["Dice que es tarde.", "Ella dice que es tarde."], ex: "decir: dice; time → ser." },
+    ]
+  },
+  {
     id: 'questions', group: 'basics', title: 'Questions & question words', level: 'A1',
     explain: `
 <p>Questions start with <b>¿</b> and end with <b>?</b>. Question words always have an <b>accent</b>:</p>
