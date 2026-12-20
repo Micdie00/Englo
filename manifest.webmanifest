@@ -1,7 +1,7 @@
 {
-  "name": "Englisch lernen",
-  "short_name": "Englisch",
-  "description": "Vokabeln, Tenses und Grammatik für Deutschsprachige",
+  "name": "Sprachen lernen",
+  "short_name": "Sprachen",
+  "description": "Englisch und Spanisch: Vokabeln, Zeiten und Grammatik",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

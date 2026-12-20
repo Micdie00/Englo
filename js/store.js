@@ -11,8 +11,14 @@ const DEFAULT_SETTINGS = {
   rate: 0.95,
   modes: { type: true, mc: true, listen: true, speak: true },
   theme: 'auto',
+  course: 'en',        // aktiver Kurs (Zielsprache)
   u: 0,
 };
+
+// Einstellungen, die je Kurs getrennt gespeichert werden (Englisch ohne Suffix – wie bisher)
+export function courseKey(key, course) {
+  return course && course !== 'en' ? `${key}_${course}` : key;
+}
 
 function uid() {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -129,12 +135,13 @@ export function streak() {
 }
 
 // ── Eigene Vokabeln ──
-export function customWords() {
-  return Object.entries(state.custom).filter(([, w]) => !w.del).map(([id, w]) => ({ id, ...w }));
+// Eigene Wörter gehören zu einem Kurs (ältere Einträge ohne Kurs = Englisch)
+export function customWords(course = 'en') {
+  return Object.entries(state.custom).filter(([, w]) => !w.del && (w.course || 'en') === course).map(([id, w]) => ({ id, ...w }));
 }
-export function addCustom(de, en, ex) {
-  const id = 'c:' + uid();
-  state.custom[id] = { de, en, ex, u: Date.now() };
+export function addCustom(de, en, ex, course = 'en', prefix = '') {
+  const id = prefix + 'c:' + uid();
+  state.custom[id] = { de, en, ex, course, u: Date.now() };
   save();
   return id;
 }

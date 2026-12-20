@@ -1,9 +1,18 @@
-# Englisch lernen 🇬🇧
+# Sprachen lernen 🇬🇧 🇪🇸
 
-Lern-App für Deutschsprachige: Vokabeln, Tenses und Grammatik mit Wiederholungssystem.
+Lern-App für Deutschsprachige: **Englisch** und **Spanisch** mit Vokabeln, Zeiten und Grammatik und einem Wiederholungssystem.
 Läuft als installierbare Web-App (PWA) auf PC und Android, funktioniert offline und synchronisiert über Supabase.
+Die Sprache wechselst du auf der Startseite oder unter **Mehr**. Jede Sprache hat ihren eigenen Lernfortschritt.
 
-## Inhalt
+## Inhalt Spanisch (Ausgangssprache Englisch, Spanien)
+
+- **1.222 Wörter nach Niveau A1–B1** mit englischer Übersetzung, Thema und Beispielsatz; Nomen immer mit Artikel
+- **80 handverlesene Einträge**: Nützliche Sätze und False Friends Englisch ↔ Spanisch
+- **21 Grammatik-Themen mit 227 Übungen** für Anfänger (Erklärungen auf Englisch): ser/estar, Präsens, gustar, ir a, Perfecto, Indefinido, Imperfecto, por/para …
+- Fehlende Akzente zählen als richtig (mit Hinweis), fehlender Artikel ebenso, falscher Artikel als Fehler; Sonderzeichen-Leiste (á é í ó ú ñ ¿ ¡)
+- Aussprache mit spanischer Stimme (es-ES). Unter Windows ggf. unter *Einstellungen → Zeit und Sprache → Sprache* Spanisch mit Sprachausgabe hinzufügen.
+
+## Inhalt Englisch
 
 - **371 Themen-Vokabeln** in 12 Themen (Phrasal Verbs, Business, Kollokationen, False Friends, Redewendungen …), dazu eigene Wörter
 - **9.458 Wörter nach Niveau A1–C2** (Nomen, Verben, Adjektive, Adverbien) mit deutscher Übersetzung – zusätzlich nach 21 Themen sortiert, jedes mit Beispielsatz

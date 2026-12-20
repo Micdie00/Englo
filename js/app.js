@@ -1,8 +1,9 @@
 import * as store from './store.js';
-import { allCategories, getCategory, topics, groups, getTopic, allVocab, allGrammar, allItems, levelCategories, themeCategories, curatedWords, acceptedEnglish, POS_LABEL, LEVELS } from './content.js';
+import { allCategories, getCategory, topics, groups, getTopic, allVocab, allGrammar, allItems, levelCategories, themeCategories, curatedWords, acceptedAnswers, POS_LABEL, LEVELS, course, setCourse } from './content.js';
+import { COURSES, COURSE_IDS } from './courses.js';
 import { Session, buildQueue, mcOptions, shuffle } from './session.js';
 import { checkVocab, checkGrammar, wordDiff, vocabAnswers, matches } from './check.js';
-import { speak, ttsSupported, recognitionSupported, listen, englishVoices } from './speech.js';
+import { speak, ttsSupported, recognitionSupported, listen, courseVoices, setSpeechLanguage } from './speech.js';
 import * as sync from './sync.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -33,7 +34,9 @@ const routes = [
   [/^#\/session$/, renderSession],
 ];
 
+let ready = false; // erst rendern, wenn die Kursdaten geladen sind
 function route() {
+  if (!ready) return;
   const h = location.hash || '#/';
   if (sync.isAuthRedirect(h)) {
     history.replaceState(null, '', location.pathname + '#/settings');
@@ -122,6 +125,7 @@ function renderHome() {
   <header class="page-head">
     <h1>${hello}! 👋</h1>
     <p class="muted">${new Date().toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+    ${courseSwitch()}
   </header>
 
   <div class="stats-row">
@@ -140,7 +144,7 @@ function renderHome() {
       <span class="a-icon">✨</span><span><b>Neue Wörter</b><small>${due ? '' : 'Nichts fällig – Zeit für Neues! · '}${s.newPerSession} neue Vokabeln · ${esc(newWordSourceLabel())}</small></span>
     </button>
     <button class="action" id="tenses">
-      <span class="a-icon">⏳</span><span><b>Tenses-Training</b><small>Gemischte Übungen zu allen Zeitformen</small></span>
+      <span class="a-icon">⏳</span><span><b>${esc(course.tensesLabel)}</b><small>${esc(course.tensesSub)}</small></span>
     </button>
     <button class="action" id="grammar-mix">
       <span class="a-icon">🧠</span><span><b>Grammatik-Mix</b><small>Quer durch alle Themen</small></span>
@@ -148,7 +152,7 @@ function renderHome() {
   </div>
 
   <section class="card">
-    <h2>Zeitformen</h2>
+    <h2>${esc(course.tensesHead)}</h2>
     <div class="topic-list">
       ${tenses.map(tp => topicRow(tp)).join('')}
     </div>
@@ -172,7 +176,7 @@ function renderHome() {
   });
   $('#tenses').addEventListener('click', () => {
     const pool = tenses.flatMap(tp => tp.items);
-    startSession('Tenses-Training', buildQueue(pool, { len: s.sessionLen, newMax: s.sessionLen, fill: true, shuffleNew: true }), '#/');
+    startSession(course.tensesLabel, buildQueue(pool, { len: s.sessionLen, newMax: s.sessionLen, fill: true, shuffleNew: true }), '#/');
   });
   $('#grammar-mix').addEventListener('click', () => {
     startSession('Grammatik-Mix', buildQueue(allGrammar(), { len: s.sessionLen, newMax: s.sessionLen, fill: true, shuffleNew: true }), '#/');
@@ -183,8 +187,9 @@ function renderHome() {
 
 // Woher kommen „Neue Wörter“? (Einstellung: Themen und/oder Niveaustufen)
 function newWordSources() {
-  const src = store.settings().newLevels;
-  return Array.isArray(src) && src.length ? src : ['themes', 'B1', 'B2', 'C1'];
+  const src = store.settings()[store.courseKey('newLevels', course.id)];
+  const valid = Array.isArray(src) ? src.filter(x => x === 'themes' || LEVELS.includes(x)) : [];
+  return valid.length ? valid : course.defaultNewLevels;
 }
 function newWordPool() {
   const src = newWordSources();
@@ -224,14 +229,14 @@ function renderVocab() {
   const p = progressOf(allVocab());
   view.innerHTML = `
   <header class="page-head">
-    <h1>Vokabeln</h1>
+    <h1>Vokabeln ${course.flag}</h1>
     <p class="muted">${p.learned} von ${p.total.toLocaleString('de-AT')} Wörtern gelernt · ${p.mastered} gefestigt</p>
   </header>
   <h2 class="section-title">Nach Thema</h2>
   <div class="cat-grid">${themeCategories().map(catCard).join('')}</div>
-  <h2 class="section-title">Nach Niveau <small class="muted">Grundwortschatz A1–C2</small></h2>
-  <div class="cat-grid">${levelCategories.map(catCard).join('')}</div>
-  <p class="muted small source">Wortlisten: CEFR-J Wordlist 1.5 (Tono Laboratory, TUFS) und Octanove Vocabulary Profile C1/C2 (CC BY-SA 4.0).</p>`;
+  ${levelCategories.length ? `<h2 class="section-title">Nach Niveau <small class="muted">Grundwortschatz ${LEVELS[0]}–${LEVELS[LEVELS.length - 1]}</small></h2>
+  <div class="cat-grid">${levelCategories.map(catCard).join('')}</div>` : ''}
+  <p class="muted small source">${esc(course.sources)}</p>`;
 }
 
 function renderCategory(id) {
@@ -255,13 +260,13 @@ function renderCategory(id) {
   ${isCustom ? `
   <form class="card add-form" id="add">
     <h2>Neues Wort</h2>
-    <label>Deutsch<input name="de" required autocomplete="off"></label>
-    <label>Englisch <small class="muted">(Varianten mit „ / “ trennen)</small><input name="en" required autocomplete="off" autocapitalize="off" spellcheck="false" lang="en"></label>
-    <label>Beispielsatz <small class="muted">(optional)</small><input name="ex" autocomplete="off" lang="en"></label>
+    <label>${course.baseName}<input name="de" required autocomplete="off"></label>
+    <label>${course.targetName} <small class="muted">(Varianten mit „ / “ trennen)</small><input name="en" required autocomplete="off" autocapitalize="off" spellcheck="false" lang="${course.lang}"></label>
+    <label>Beispielsatz <small class="muted">(optional)</small><input name="ex" autocomplete="off" lang="${course.lang}"></label>
     <button class="btn primary">Hinzufügen</button>
   </form>` : ''}
   <section class="card">
-    ${c.words.length > 40 ? `<input type="search" id="filter" class="filter" placeholder="Suchen (Deutsch oder Englisch) …" autocomplete="off" autocapitalize="off" spellcheck="false">` : ''}
+    ${c.words.length > 40 ? `<input type="search" id="filter" class="filter" placeholder="Suchen (${course.baseName} oder ${course.targetName}) …" autocomplete="off" autocapitalize="off" spellcheck="false">` : ''}
     <ul class="word-list" id="words"></ul>
     <p class="muted small" id="more"></p>
   </section>
@@ -304,7 +309,7 @@ function renderCategory(id) {
   $('#add')?.addEventListener('submit', e => {
     e.preventDefault();
     const f = new FormData(e.target);
-    store.addCustom(f.get('de').trim(), f.get('en').trim(), f.get('ex').trim());
+    store.addCustom(f.get('de').trim(), f.get('en').trim(), f.get('ex').trim(), course.id, course.prefix);
     sync.scheduleSync();
     toast('Wort hinzugefügt');
     renderCategory(id);
@@ -389,11 +394,35 @@ function renderSession() {
 function setActions(html) { $('#actions').innerHTML = html; }
 
 function textInput(placeholder = 'Deine Antwort …', value = '', multiline = false) {
-  const attrs = `id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="en" placeholder="${esc(placeholder)}"`;
-  return multiline
+  const attrs = `id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${course.lang}" placeholder="${esc(placeholder)}"`;
+  const field = multiline
     ? `<textarea ${attrs} rows="3">${esc(value)}</textarea>`
     : `<input ${attrs} value="${esc(value)}" enterkeyhint="done">`;
+  // Sonderzeichen zum Antippen (z. B. á é ñ ¿ für Spanisch)
+  const keys = course.accents ? `<div class="accent-bar" aria-label="Sonderzeichen">${course.accents.map(ch => `<button type="button" class="acc" data-ins="${ch}" tabindex="-1">${ch}</button>`).join('')}</div>` : '';
+  return field + keys;
 }
+
+// Sonderzeichen an der Cursorposition einfügen (Fokus bleibt im Feld, Tastatur bleibt offen)
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-ins]');
+  if (!b) return;
+  e.preventDefault();
+  const inp = $('#ans');
+  if (!inp || inp.readOnly) return;
+  const { selectionStart: a = inp.value.length, selectionEnd: z = inp.value.length } = inp;
+  inp.value = inp.value.slice(0, a) + b.dataset.ins + inp.value.slice(z);
+  inp.setSelectionRange(a + 1, a + 1);
+  inp.focus();
+});
+
+// Hinweise der Antwortprüfung (Spanisch: Akzente, Artikel)
+const HINTS = {
+  accent: '✍️ Achte auf die Akzente (á, é, í, ó, ú, ñ).',
+  article: '📌 Lerne Nomen immer mit Artikel (el / la).',
+  gender: '⚠️ Falscher Artikel – achte auf das Geschlecht des Nomens.',
+};
+const hintHtml = r => r?.hint ? `<div class="hint">${HINTS[r.hint]}</div>` : '';
 
 // Eingabe absenden mit Enter (auch in Textarea)
 function bindSubmit(fn) {
@@ -409,11 +438,12 @@ function bindSubmit(fn) {
   setTimeout(() => { if (inp) { inp.focus(); const l = inp.value.length; inp.setSelectionRange?.(l, l); } }, 50);
 }
 
-function showFeedback(ok, html, { canOverride = false, typo = false } = {}) {
+function showFeedback(ok, html, { canOverride = false, typo = false, hint = null } = {}) {
   const fb = $('#fb');
   fb.hidden = false;
   fb.className = 'feedback ' + (ok ? 'ok' : 'bad');
-  const head = ok ? (typo ? '✓ Richtig – kleiner Tippfehler' : pick(['✓ Richtig!', '✓ Genau!', '✓ Super!', '✓ Perfekt!'])) : '✗ Nicht ganz';
+  const typoHead = hint === 'accent' ? '✓ Richtig – nur die Akzente stimmen nicht' : hint === 'article' ? '✓ Richtig – aber mit Artikel' : '✓ Richtig – kleiner Tippfehler';
+  const head = ok ? (typo || hint ? typoHead : pick(['✓ Richtig!', '✓ Genau!', '✓ Super!', '✓ Perfekt!'])) : '✗ Nicht ganz';
   fb.innerHTML = `<div class="fb-head">${head}</div>${html}`;
   $('#ans')?.setAttribute('readonly', '');
   $$('.opt').forEach(b => b.disabled = true);
@@ -475,7 +505,7 @@ function renderVocabQ(q) {
     const rev = q.mode === 'mcrev';
     const { opts, correct } = mcOptions(it, rev);
     card.innerHTML = `
-      <div class="q-label">${rev ? 'Was bedeutet das?' : 'Wie heißt das auf Englisch?'}</div>
+      <div class="q-label">${rev ? 'Was bedeutet das?' : `Wie heißt das ${course.auf}?`}</div>
       <div class="q-prompt">${rev ? `${esc(vocabAnswers(it.en)[0])} <button class="icon-btn" data-say="${esc(vocabAnswers(it.en)[0])}">🔊</button>` : dePrompt(it)}</div>
       <div class="opts">${opts.map((o, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd>${esc(o)}</button>`).join('')}</div>`;
     bindSay(card);
@@ -493,7 +523,7 @@ function renderVocabQ(q) {
 
   if (q.mode === 'listen') {
     card.innerHTML = `
-      <div class="q-label">Hör zu und schreib das englische Wort</div>
+      <div class="q-label">Hör zu und schreib ${course.wordAdj}</div>
       <div class="q-prompt"><button class="big-play" id="play" aria-label="Abspielen">🔊</button><button class="btn ghost sm" id="slow">🐢 langsam</button></div>
       ${textInput('Was hörst du?')}`;
     const word = vocabAnswers(it.en)[0];
@@ -503,8 +533,8 @@ function renderVocabQ(q) {
     setActions(`<button class="btn ghost" id="dunno">Weiß ich nicht</button><button class="btn primary" id="check">Prüfen</button>`);
     const submit = () => {
       if ($('#fb').hidden === false) return;
-      const r = checkVocab($('#ans').value, word);
-      finish(r.result !== 'wrong', '', { canOverride: true, typo: r.result === 'typo' });
+      const r = checkVocab($('#ans').value, word, course.lang);
+      finish(r.result !== 'wrong', hintHtml(r), { canOverride: true, typo: r.result === 'typo', hint: r.hint });
     };
     bindSubmit(submit);
     $('#dunno').addEventListener('click', () => finish(false));
@@ -513,7 +543,7 @@ function renderVocabQ(q) {
 
   if (q.mode === 'speak') {
     card.innerHTML = `
-      <div class="q-label">Sag es auf Englisch 🎤</div>
+      <div class="q-label">Sag es ${course.auf} 🎤</div>
       <div class="q-prompt">${dePrompt(it)}</div>
       <div class="speak-box"><button class="mic" id="mic" aria-label="Sprechen">🎤</button><div class="heard muted" id="heard">Tippe aufs Mikrofon und sprich.</div></div>`;
     setActions(`<button class="btn ghost" id="totype">Lieber tippen</button><button class="btn ghost" id="dunno">Weiß ich nicht</button>`);
@@ -524,7 +554,8 @@ function renderVocabQ(q) {
       try {
         const alts = await listen();
         mic.classList.remove('rec');
-        const hit = alts.find(a => checkVocab(a, acceptedEnglish(it)).result !== 'wrong');
+        // gesprochene Sprache kennt keine Akzentfehler – nur ein falsches Wort zählt
+        const hit = alts.find(a => checkVocab(a, acceptedAnswers(it), course.lang).result !== 'wrong');
         $('#heard').innerHTML = `Verstanden: „${esc(hit || alts[0])}“`;
         if (hit) finish(true);
         else {
@@ -543,18 +574,18 @@ function renderVocabQ(q) {
     return;
   }
 
-  // Standard: tippen (Deutsch → Englisch)
+  // Standard: tippen (Ausgangssprache → Zielsprache)
   card.innerHTML = `
-    <div class="q-label">Übersetze ins Englische</div>
+    <div class="q-label">Übersetze ${course.ins}</div>
     <div class="q-prompt">${dePrompt(it)}</div>
-    ${textInput('auf Englisch …')}`;
+    ${textInput(`${course.auf} …`)}`;
   setActions(`<button class="btn ghost" id="dunno">Weiß ich nicht</button><button class="btn primary" id="check">Prüfen</button>`);
   const submit = () => {
     if ($('#fb').hidden === false) return;
     const val = $('#ans').value;
     if (!val.trim()) { $('#ans').focus(); return; }
-    const r = checkVocab(val, acceptedEnglish(it));
-    finish(r.result !== 'wrong', r.result === 'wrong' ? `<div class="yours">Deine Antwort: <s>${esc(val)}</s></div>` : '', { canOverride: true, typo: r.result === 'typo' });
+    const r = checkVocab(val, acceptedAnswers(it), course.lang);
+    finish(r.result !== 'wrong', (r.result === 'wrong' ? `<div class="yours">Deine Antwort: <s>${esc(val)}</s></div>` : '') + hintHtml(r), { canOverride: true, typo: r.result === 'typo', hint: r.hint });
   };
   bindSubmit(submit);
   $('#dunno').addEventListener('click', () => finish(false));
@@ -564,7 +595,7 @@ function renderGrammarQ(q) {
   const it = q.item;
   const tp = getTopic(it.topic);
   const card = $('#qcard');
-  const labels = { gap: 'Setze die richtige Form ein', mc: 'Wähle die richtige Antwort', fix: 'Korrigiere den Fehler', tr: 'Übersetze ins Englische' };
+  const labels = { gap: 'Setze die richtige Form ein', mc: 'Wähle die richtige Antwort', fix: 'Korrigiere den Fehler', tr: `Übersetze ${course.ins}` };
   const sentence = s => esc(s).replace(/___/g, '<span class="gap">_____</span>');
   const ex = it.ex ? `<div class="explain">💡 ${esc(it.ex)}</div>` : '';
   const topicLink = `<a class="topic-link" href="#/grammar/${tp.id}" data-leave>Regel ansehen: ${esc(tp.title)}</a>`;
@@ -575,7 +606,7 @@ function renderGrammarQ(q) {
     ${it.t === 'mc'
       ? `<div class="opts">${it.o.map((o, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd>${esc(o)}</button>`).join('')}</div>`
       : it.t === 'gap' ? textInput('Lücke …')
-      : textInput(it.t === 'fix' ? 'Korrigierter Satz …' : 'Auf Englisch …', it.t === 'fix' ? it.q : '', true)}`;
+      : textInput(it.t === 'fix' ? 'Korrigierter Satz …' : `${course.auf} …`, it.t === 'fix' ? it.q : '', true)}`;
 
   if (it.t === 'mc') {
     $$('.opt', card).forEach(b => b.addEventListener('click', () => {
@@ -594,7 +625,7 @@ function renderGrammarQ(q) {
     const shown = it.a.slice(0, 3).map(a => `<li>${esc(it.t === 'gap' ? it.q.replace('___', '[' + a + ']') : a)}</li>`).join('');
     let diff = '';
     if (val && (it.t === 'fix' || it.t === 'tr')) {
-      diff = `<div class="diff">${wordDiff(val, closest).map(d => `<span class="d-${d.k}">${esc(d.w)}</span>`).join(' ')}</div>
+      diff = `<div class="diff">${wordDiff(val, closest, course.lang).map(d => `<span class="d-${d.k}">${esc(d.w)}</span>`).join(' ')}</div>
               <small class="muted diff-legend"><span class="d-missing">fehlt</span> <span class="d-extra">zu viel / falsch</span></small>`;
     }
     return `${diff}<div class="solution"><small>${it.a.length > 1 ? 'Mögliche Lösungen' : 'Lösung'}:</small><ul>${shown}</ul></div>`;
@@ -603,11 +634,12 @@ function renderGrammarQ(q) {
     if ($('#fb').hidden === false) return;
     const val = $('#ans').value;
     if (!val.trim()) { $('#ans').focus(); return; }
-    const r = checkGrammar(val, it.a);
+    const r = checkGrammar(val, it.a, course.lang);
     const ok = r.result === 'correct';
     session.answer(ok);
-    const okExtra = ok && it.a.length > 1 && it.t !== 'gap' ? `<div class="solution"><small>Auch möglich:</small><ul>${it.a.filter(a => !matches(val, [a])).slice(0, 2).map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>` : '';
-    showFeedback(ok, (ok ? okExtra : solution(r.closest, val)) + ex + topicLink, { canOverride: true });
+    const accentFix = ok && r.hint === 'accent' ? `<div class="solution"><small>Richtig geschrieben:</small><ul><li>${esc(it.t === 'gap' ? it.q.replace('___', '[' + r.closest + ']') : r.closest)}</li></ul></div>${hintHtml(r)}` : '';
+    const okExtra = ok && !accentFix && it.a.length > 1 && it.t !== 'gap' ? `<div class="solution"><small>Auch möglich:</small><ul>${it.a.filter(a => !matches(val, [a], course.lang)).slice(0, 2).map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>` : '';
+    showFeedback(ok, (ok ? accentFix + okExtra : solution(r.closest, val)) + ex + topicLink, { canOverride: true, hint: r.hint });
   };
   bindSubmit(submit);
   $('#dunno').addEventListener('click', () => {
@@ -665,7 +697,7 @@ function renderStats() {
   const goal = store.settings().goal;
 
   view.innerHTML = `
-  <header class="page-head"><h1>Statistik</h1></header>
+  <header class="page-head"><h1>Statistik ${course.flag}</h1><p class="muted">Serie, Tagesziel und Antworten zählen für alle Sprachen gemeinsam.</p></header>
   <div class="stats-row">
     <div class="stat"><div class="stat-icon">🔥</div><div><b>${store.streak()}</b><small>Tage Serie</small></div></div>
     <div class="stat"><div class="stat-icon">✍️</div><div><b>${all.n}</b><small>Antworten gesamt</small></div></div>
@@ -698,9 +730,16 @@ function renderStats() {
 // ───────────────────────── Einstellungen ─────────────────────────
 async function renderSettings() {
   const s = store.settings();
-  const voices = englishVoices();
+  const voices = courseVoices();
+  const voiceKey = store.courseKey('voice', course.id);
   view.innerHTML = `
   <header class="page-head"><h1>Einstellungen</h1></header>
+
+  <section class="card">
+    <h2>🌍 Sprache</h2>
+    <p class="muted small">Jede Sprache hat ihre eigenen Inhalte und ihren eigenen Lernfortschritt.</p>
+    ${courseSwitch()}
+  </section>
 
   ${installPrompt ? `<button class="banner" id="install">📲 Als App installieren</button>` : ''}
 
@@ -712,20 +751,20 @@ async function renderSettings() {
     <label>Fragen pro Runde<select id="sessionLen">${[10, 15, 20, 30, 40].map(n => `<option ${n === s.sessionLen ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label>Neue Wörter pro Runde<select id="newPerSession">${[3, 5, 8, 10, 15, 20].map(n => `<option ${n === s.newPerSession ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <fieldset><legend>Übungsarten für Vokabeln</legend>
-      <label class="check"><input type="checkbox" data-mode="type" ${s.modes.type ? 'checked' : ''}> ⌨️ Tippen (Deutsch → Englisch)</label>
+      <label class="check"><input type="checkbox" data-mode="type" ${s.modes.type ? 'checked' : ''}> ⌨️ Tippen (${course.baseName} → ${course.targetName})</label>
       <label class="check"><input type="checkbox" data-mode="mc" ${s.modes.mc ? 'checked' : ''}> ☑️ Multiple Choice</label>
       <label class="check"><input type="checkbox" data-mode="listen" ${s.modes.listen ? 'checked' : ''} ${ttsSupported() ? '' : 'disabled'}> 👂 Hören & schreiben</label>
       <label class="check"><input type="checkbox" data-mode="speak" ${s.modes.speak ? 'checked' : ''} ${recognitionSupported() ? '' : 'disabled'}> 🎤 Sprechen ${recognitionSupported() ? '' : '<small class="muted">(in diesem Browser nicht verfügbar)</small>'}</label>
     </fieldset>
-    <fieldset><legend>„Neue Wörter“ kommen aus</legend>
-      <label class="check"><input type="checkbox" data-src="themes" ${newWordSources().includes('themes') ? 'checked' : ''}> Handverlesene Themen-Wörter (Phrasal Verbs, False Friends, Redewendungen …)</label>
+    <fieldset><legend>„Neue Wörter“ kommen aus (${course.flag} ${course.name})</legend>
+      <label class="check"><input type="checkbox" data-src="themes" ${newWordSources().includes('themes') ? 'checked' : ''}> ${esc(course.themesLabel)}</label>
       <div class="level-checks">${LEVELS.map(lv => `<label class="check"><input type="checkbox" data-src="${lv}" ${newWordSources().includes(lv) ? 'checked' : ''}> ${lv}</label>`).join('')}</div>
     </fieldset>
   </section>
 
   <section class="card form">
-    <h2>Aussprache</h2>
-    <label>Stimme<select id="voice"><option value="">Automatisch (britisch bevorzugt)</option>${voices.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === s.voice ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
+    <h2>Aussprache ${course.flag}</h2>
+    <label>Stimme<select id="voice"><option value="">${esc(course.voiceHint)}</option>${voices.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === s[voiceKey] ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
     <label>Sprechtempo <span id="rate-val">${s.rate.toFixed(2)}</span><input type="range" id="rate" min="0.5" max="1.3" step="0.05" value="${s.rate}"></label>
     <label class="check"><input type="checkbox" id="autoSpeak" ${s.autoSpeak !== false ? 'checked' : ''}> Lösung automatisch vorlesen</label>
     <button class="btn" id="test-voice">🔊 Stimme testen</button>
@@ -748,9 +787,8 @@ async function renderSettings() {
     </div>
     <button class="btn danger" id="reset">Fortschritt zurücksetzen</button>
   </section>
-  <p class="muted small center">Englisch lernen · Version ${window.APP_VERSION || ''}<br>
-    Wortlisten: CEFR-J Wordlist 1.5 (Yukio Tono, Tokyo University of Foreign Studies) ·
-    Octanove Vocabulary Profile C1/C2 (Octanove Labs, CC BY-SA 4.0) · deutsche Übersetzungen eigens erstellt</p>
+  <p class="muted small center">Sprachen lernen · Version ${window.APP_VERSION || ''}<br>
+    ${COURSE_IDS.map(id => `${COURSES[id].flag} ${esc(COURSES[id].sources)}`).join('<br>')}</p>
   `;
 
   const num = id => $('#' + id).addEventListener('change', e => store.setSetting(id, +e.target.value));
@@ -761,13 +799,13 @@ async function renderSettings() {
   $$('[data-src]').forEach(c => c.addEventListener('change', () => {
     const chosen = $$('[data-src]').filter(x => x.checked).map(x => x.dataset.src);
     if (!chosen.length) { c.checked = true; toast('Mindestens eine Quelle muss ausgewählt sein.'); return; }
-    store.setSetting('newLevels', chosen);
+    store.setSetting(store.courseKey('newLevels', course.id), chosen);
   }));
-  $('#voice').addEventListener('change', e => { store.setSetting('voice', e.target.value); speak('Hello! How are you today?'); });
+  $('#voice').addEventListener('change', e => { store.setSetting(voiceKey, e.target.value); speak(course.voiceTest); });
   $('#rate').addEventListener('input', e => { $('#rate-val').textContent = (+e.target.value).toFixed(2); });
   $('#rate').addEventListener('change', e => store.setSetting('rate', +e.target.value));
   $('#autoSpeak').addEventListener('change', e => store.setSetting('autoSpeak', e.target.checked));
-  $('#test-voice').addEventListener('click', () => speak("I've been learning English for years, and I'm getting better every day."));
+  $('#test-voice').addEventListener('click', () => speak(course.testSentence));
   $('#theme').addEventListener('change', e => { store.setSetting('theme', e.target.value); applyTheme(); });
   $('#install')?.addEventListener('click', doInstall);
 
@@ -775,7 +813,7 @@ async function renderSettings() {
     const blob = new Blob([store.exportData()], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `englisch-fortschritt-${store.dayKey()}.json`;
+    a.download = `sprachen-fortschritt-${store.dayKey()}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
@@ -912,6 +950,42 @@ async function renderSyncCard() {
   }
 }
 
+// ───────────────────────── Sprache (Kurs) ─────────────────────────
+function courseSwitch() {
+  return `<div class="course-switch" role="group" aria-label="Sprache wählen">${COURSE_IDS.map(id => {
+    const c = COURSES[id];
+    return `<button type="button" class="cs-btn ${id === course.id ? 'active' : ''}" data-course="${id}" aria-pressed="${id === course.id}">${c.flag} ${c.name}</button>`;
+  }).join('')}</div>`;
+}
+
+async function applyCourse(id) {
+  const c = await setCourse(id);
+  setSpeechLanguage(c.speech, c.id);
+  document.title = c.title;
+  const brand = $('#brand-name');
+  if (brand) brand.textContent = `${c.flag} ${c.name}`;
+  return c;
+}
+
+async function switchCourse(id) {
+  if (id === course.id || !COURSES[id]) return;
+  if (session) session = null;
+  try {
+    await applyCourse(id);
+  } catch (e) {
+    toast('Sprache konnte nicht geladen werden (offline?).', 4000);
+    return;
+  }
+  store.setSetting('course', id);
+  toast(`${COURSES[id].flag} ${COURSES[id].name}`);
+  route();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-course]');
+  if (b) switchCourse(b.dataset.course);
+});
+
 // ───────────────────────── Theme, Installation, Service Worker ─────────────────────────
 function applyTheme() {
   const t = store.settings().theme;
@@ -970,9 +1044,23 @@ store.onChange(() => {
 });
 
 applyTheme();
+try {
+  await applyCourse(store.settings().course || 'en');
+} catch (e) {
+  console.warn('Kurs konnte nicht geladen werden', e);
+  await applyCourse('en');
+}
+ready = true;
 route();
 // nach erfolgreichem Start-Sync aktuelle Ansicht auffrischen (außer mitten in einer Runde)
 setTimeout(async () => {
   if (!sync.syncConfigured()) return;
-  try { if (await sync.syncNow() === 'ok' && location.hash !== '#/session') route(); } catch { /* offline */ }
+  try {
+    if (await sync.syncNow() === 'ok' && location.hash !== '#/session') {
+      // die Sprache kann sich durch den Sync (anderes Gerät) geändert haben
+      const want = store.settings().course || 'en';
+      if (want !== course.id) await applyCourse(want);
+      route();
+    }
+  } catch { /* offline */ }
 }, 1200);

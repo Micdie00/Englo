@@ -1,33 +1,40 @@
-// Sprachausgabe (Text-to-Speech) und Spracherkennung über die Web Speech API.
-import { settings } from './store.js';
+// Sprachausgabe (Text-to-Speech) und Spracherkennung über die Web Speech API – für die Sprache des aktiven Kurses.
+import { settings, courseKey } from './store.js';
 
 const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
-let voices = [];
 
-function loadVoices() {
-  if (!synth) return;
-  voices = synth.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+// Aktive Sprache: bevorzugte Varianten, z. B. ['en-GB', 'en-US'] oder ['es-ES']
+let langs = ['en-GB', 'en-US'];
+let courseId = 'en';
+export function setSpeechLanguage(preferred, course) {
+  langs = preferred;
+  courseId = course;
 }
-if (synth) {
-  loadVoices();
-  synth.addEventListener?.('voiceschanged', loadVoices);
-}
+
+const base = () => langs[0].split('-')[0];
 
 export function ttsSupported() { return !!synth; }
 
-export function englishVoices() {
-  loadVoices();
-  return voices;
+// Alle Stimmen der aktiven Sprache (z. B. alle en-* oder es-*)
+export function courseVoices() {
+  if (!synth) return [];
+  const prefix = new RegExp('^' + base() + '[-_]', 'i');
+  return synth.getVoices().filter(v => prefix.test(v.lang));
 }
+if (synth) synth.addEventListener?.('voiceschanged', () => {});
 
 function pickVoice() {
-  const wanted = settings().voice;
-  const list = englishVoices();
-  return list.find(v => v.voiceURI === wanted)
-    || list.find(v => /en-GB/i.test(v.lang) && /natural|online|google/i.test(v.name))
-    || list.find(v => /en-GB/i.test(v.lang))
-    || list.find(v => /en-US/i.test(v.lang))
-    || list[0];
+  const wanted = settings()[courseKey('voice', courseId)];
+  const list = courseVoices();
+  const norm = l => l.replace('_', '-').toLowerCase();
+  const found = list.find(v => v.voiceURI === wanted);
+  if (found) return found;
+  for (const l of langs) {
+    const v = list.find(x => norm(x.lang) === l.toLowerCase() && /natural|online|google/i.test(x.name))
+      || list.find(x => norm(x.lang) === l.toLowerCase());
+    if (v) return v;
+  }
+  return list[0];
 }
 
 export function speak(text, rate) {
@@ -35,7 +42,7 @@ export function speak(text, rate) {
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
   const v = pickVoice();
-  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = langs[0];
   u.rate = rate ?? settings().rate ?? 0.95;
   synth.speak(u);
 }
@@ -49,7 +56,8 @@ export function listen() {
     if (!Recognition) return reject(new Error('Spracherkennung wird von diesem Browser nicht unterstützt.'));
     const rec = new Recognition();
     const v = pickVoice();
-    rec.lang = v?.lang?.startsWith('en-US') ? 'en-US' : 'en-GB';
+    const vl = v?.lang?.replace('_', '-');
+    rec.lang = vl && langs.some(l => l.toLowerCase() === vl.toLowerCase()) ? vl : langs[0];
     rec.interimResults = false;
     rec.maxAlternatives = 5;
     let done = false;

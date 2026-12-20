@@ -335,3 +335,17 @@ legend { font-weight: 600; font-size: .9rem; padding: 0 6px; }
 .wl-ex { all: unset; cursor: pointer; font-style: italic; font-size: .85rem; color: var(--muted); margin-top: 2px; line-height: 1.35; }
 .wl-ex:hover { color: var(--primary); }
 .wl-ex:focus-visible { outline: 2px solid var(--primary); border-radius: 4px; }
+
+/* Sprachumschalter */
+.course-switch { display: inline-flex; gap: 4px; padding: 4px; margin-top: 10px; background: var(--surface-2); border-radius: 12px; flex-wrap: wrap; }
+.cs-btn { border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 600; font-size: .92rem; padding: 7px 14px; border-radius: 9px; cursor: pointer; }
+.cs-btn:hover { color: var(--text); }
+.cs-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+
+/* Sonderzeichen-Leiste (z. B. á é ñ ¿) */
+.accent-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.acc { min-width: 40px; min-height: 38px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; font: 600 1.05rem system-ui; cursor: pointer; touch-action: manipulation; }
+.acc:hover { border-color: var(--primary); }
+
+/* Hinweis der Antwortprüfung */
+.hint { margin-top: 8px; font-size: .92rem; font-weight: 600; color: var(--warn); }

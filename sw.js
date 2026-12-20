@@ -1,7 +1,7 @@
 // Service Worker: macht die App offline-fähig.
 // Bei jeder Änderung an der App VERSION erhöhen, damit Geräte das Update bekommen.
-const VERSION = 'v1.3.0';
-const CACHE = 'englisch-' + VERSION;
+const VERSION = 'v2.0.0';
+const CACHE = 'sprachen-' + VERSION;
 
 const FILES = [
   './',
@@ -10,6 +10,7 @@ const FILES = [
   './config.js',
   './css/style.css',
   './js/app.js',
+  './js/courses.js',
   './js/check.js',
   './js/content.js',
   './js/session.js',
@@ -21,6 +22,13 @@ const FILES = [
   './js/data/levels.js',
   './js/data/level-topics.js',
   './js/data/level-examples.js',
+  './js/data/course-en.js',
+  './js/data/course-es.js',
+  './js/data/es/grammar.js',
+  './js/data/es/vocab.js',
+  './js/data/es/levels.js',
+  './js/data/es/level-topics.js',
+  './js/data/es/level-examples.js',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
