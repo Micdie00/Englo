@@ -8,9 +8,10 @@ Die Sprache wechselst du auf der Startseite oder unter **Mehr**. Jede Sprache ha
 
 - **1.222 Wörter nach Niveau A1–B1** mit englischer Übersetzung, Thema und Beispielsatz; Nomen immer mit Artikel
 - **Grundbausteine** (106): Artikel (el/la/los/las), Pronomen, Possessiv- und Demonstrativwörter, Fragewörter, Präpositionen, Bindewörter
+- **Alphabet & Aussprache** (31) und **Zahlen** (71): Buchstabennamen, 0 bis 1.000.000, Jahreszahlen, Ordnungszahlen
 - **Die 100 wichtigsten Verben** mit Beispielsatz und den unregelmäßigen Formen als Hinweis
 - **126 nützliche Sätze** für Alltag, Restaurant, Einkaufen, Wegbeschreibung, und **30 False Friends**
-- **22 Grammatik-Themen mit 269 Übungen**, darunter ein Konjugations-Training für die 20 wichtigsten Verben für Anfänger (Erklärungen auf Englisch): ser/estar, Präsens, gustar, ir a, Perfecto, Indefinido, Imperfecto, por/para …
+- **24 Grammatik-Themen mit 321 Übungen** für Anfänger (Erklärungen auf Englisch): Aussprache, Zahlen & Uhrzeit, Konjugation der 20 wichtigsten Verben, ser/estar, Präsens, gustar, ir a, Perfecto, Indefinido, Imperfecto, por/para …
 - Fehlende Akzente zählen als richtig (mit Hinweis), fehlender Artikel ebenso, falscher Artikel als Fehler; Sonderzeichen-Leiste (á é í ó ú ñ ¿ ¡)
 - Aussprache mit spanischer Stimme (es-ES). Unter Windows ggf. unter *Einstellungen → Zeit und Sprache → Sprache* Spanisch mit Sprachausgabe hinzufügen.
 

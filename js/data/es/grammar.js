@@ -12,6 +12,123 @@ export const grammarGroups = [
 export const grammarTopics = [
   // ───────────────────────── BASICS ─────────────────────────
   {
+    id: 'alphabet-sounds', group: 'basics', title: 'Alphabet & pronunciation', level: 'A1',
+    explain: `
+<p>Spanish is written almost exactly as it is spoken – once you know a few rules you can read any word aloud.</p>
+<table>
+<tr><th>Letter</th><th>Name</th><th>Sound</th><th>Example</th></tr>
+<tr><td>a e i o u</td><td>a, e, i, o, u</td><td>short, clear vowels (never »ei« or »ou«)</td><td><i>casa, mesa, libro</i></td></tr>
+<tr><td>b / v</td><td>be / uve</td><td>both sound the same, like a soft b</td><td><i>vino, bien</i></td></tr>
+<tr><td>c</td><td>ce</td><td>k before a/o/u; <b>th</b> (as in »think«) before e/i in Spain</td><td><i>casa, cena, cine</i></td></tr>
+<tr><td>z</td><td>zeta</td><td><b>th</b> as in »think« (Spain)</td><td><i>zapato, Zaragoza</i></td></tr>
+<tr><td>g</td><td>ge</td><td>g before a/o/u; like German <b>ch</b> (»Bach«) before e/i</td><td><i>gato, gente</i></td></tr>
+<tr><td>gue / gui</td><td></td><td>hard g, u is silent</td><td><i>guitarra, guerra</i></td></tr>
+<tr><td>j</td><td>jota</td><td>like German <b>ch</b> (»Bach«)</td><td><i>jamón, Juan</i></td></tr>
+<tr><td>h</td><td>hache</td><td><b>always silent</b></td><td><i>hola, hotel</i></td></tr>
+<tr><td>ch</td><td></td><td>as in English »church«</td><td><i>chocolate, noche</i></td></tr>
+<tr><td>ll</td><td></td><td>like English y in »yes«</td><td><i>llamar, calle</i></td></tr>
+<tr><td>ñ</td><td>eñe</td><td>like »ny« in »canyon«</td><td><i>España, mañana</i></td></tr>
+<tr><td>qu</td><td>cu</td><td>k, u is silent (only que, qui)</td><td><i>queso, quiero</i></td></tr>
+<tr><td>r / rr</td><td>ere / erre</td><td>tapped r; <b>rr</b> and r at the start of a word: strongly rolled</td><td><i>pero</i> vs. <i>perro</i>, <i>Roma</i></td></tr>
+<tr><td>s</td><td>ese</td><td>always voiceless (like ss)</td><td><i>casa, rosa</i></td></tr>
+<tr><td>y</td><td>i griega / ye</td><td>like English y in »yes«; alone (»and«) like i</td><td><i>yo, playa</i></td></tr>
+</table>
+<h4>Word stress</h4>
+<ul>
+<li>Words ending in a vowel, <b>-n</b> or <b>-s</b>: stress on the second-to-last syllable: <i>ca<b>sa</b>, ha<b>blan</b></i></li>
+<li>Words ending in another consonant: stress on the last syllable: <i>ha<b>blar</b>, ciu<b>dad</b></i></li>
+<li>A written accent (<i>tilde</i>) marks every exception: <i>ca<b>fé</b>, <b>mú</b>sica, ca<b>ción</b></i></li>
+</ul>
+<p>Questions and exclamations start with an upside-down mark: <b>¿</b>…? and <b>¡</b>…!</p>`,
+    ex: [
+      { t: 'mc', q: "How is the h in »hola« pronounced?", o: ["silent", "like English h", "like ch in Bach"], c: 0, ex: "h is always silent." },
+      { t: 'mc', q: "Which letter sounds like ch in German »Bach«?", o: ["j", "h", "ch"], c: 0, ex: "j (jota): jamón." },
+      { t: 'mc', q: "»vino« and »bino« sound …", o: ["the same", "different"], c: 0, ex: "b and v are pronounced the same." },
+      { t: 'mc', q: "How is »ll« in »calle« pronounced (Spain)?", o: ["like y in yes", "like double l", "like j in jam"], c: 0, ex: "ll ≈ y." },
+      { t: 'mc', q: "In »cine« (Spain), the c sounds like …", o: ["th in think", "k", "s in sun"], c: 0, ex: "c before e/i = th in Spain." },
+      { t: 'mc', q: "In »casa«, the c sounds like …", o: ["k", "th in think", "s"], c: 0, ex: "c before a/o/u = k." },
+      { t: 'mc', q: "In »gente«, the g sounds like …", o: ["ch in Bach", "g in go"], c: 0, ex: "g before e/i = like j." },
+      { t: 'mc', q: "In »guitarra«, the u is …", o: ["silent", "pronounced like w"], c: 0, ex: "gui / gue: u is silent." },
+      { t: 'mc', q: "»pero« (but) vs. »perro« (dog): the difference is …", o: ["a single tap vs. a rolled r", "no difference"], c: 0, ex: "rr is strongly rolled." },
+      { t: 'mc', q: "What is the Spanish name of the letter H?", o: ["hache", "ha", "jota"], c: 0, ex: "H = hache." },
+      { t: 'mc', q: "What is the Spanish name of the letter J?", o: ["jota", "ji", "ye"], c: 0, ex: "J = jota." },
+      { t: 'mc', q: "What is the Spanish name of the letter V?", o: ["uve", "ve", "fau"], c: 0, ex: "V = uve (in Spain)." },
+      { t: 'mc', q: "What is the Spanish name of the letter Y?", o: ["i griega / ye", "ípsilon", "yota"], c: 0, ex: "Y = i griega or ye." },
+      { t: 'mc', q: "Where is the stress in »hablan«?", o: ["HA-blan", "ha-BLAN"], c: 0, ex: "Ends in -n → second-to-last syllable." },
+      { t: 'mc', q: "Where is the stress in »ciudad«?", o: ["ciu-DAD", "CIU-dad"], c: 0, ex: "Ends in a consonant (not n/s) → last syllable." },
+      { t: 'mc', q: "Which word needs a written accent?", o: ["cafe → café", "casa → cása", "mesa → mésa"], c: 0, ex: "café is stressed on the last syllable although it ends in a vowel." },
+      { t: 'gap', q: "Spell the letter: Z = ___", a: ["zeta"], ex: "Z = zeta." },
+      { t: 'gap', q: "Spell the letter: Ñ = ___", a: ["eñe"], ex: "Ñ = eñe." },
+      { t: 'gap', q: "Spell the letter: Q = ___", a: ["cu"], ex: "Q = cu." },
+      { t: 'gap', q: "Spell the letter: G = ___", a: ["ge"], ex: "G = ge." },
+      { t: 'fix', q: "Como te llamas?", a: ["¿Cómo te llamas?"], ex: "Questions start with ¿ and the question word cómo has an accent." },
+      { t: 'tr', q: "How do you spell it?", a: ["¿Cómo se escribe?"], ex: "escribir = to write / to spell." },
+    ]
+  },
+  {
+    id: 'numbers', group: 'basics', title: 'Numbers, years, prices & time', level: 'A1',
+    explain: `
+<table>
+<tr><th></th><th></th><th></th></tr>
+<tr><td>0 cero</td><td>10 diez</td><td>20 veinte</td></tr>
+<tr><td>1 uno</td><td>11 once</td><td>21 veintiuno</td></tr>
+<tr><td>2 dos</td><td>12 doce</td><td>22 veintidós</td></tr>
+<tr><td>3 tres</td><td>13 trece</td><td>23 veintitrés</td></tr>
+<tr><td>4 cuatro</td><td>14 catorce</td><td>30 treinta</td></tr>
+<tr><td>5 cinco</td><td>15 quince</td><td>40 cuarenta</td></tr>
+<tr><td>6 seis</td><td>16 dieciséis</td><td>50 cincuenta</td></tr>
+<tr><td>7 siete</td><td>17 diecisiete</td><td>60 sesenta</td></tr>
+<tr><td>8 ocho</td><td>18 dieciocho</td><td>70 setenta</td></tr>
+<tr><td>9 nueve</td><td>19 diecinueve</td><td>80 ochenta · 90 noventa</td></tr>
+</table>
+<h4>Rules</h4>
+<ul>
+<li>16–29 are <b>one word</b>: <i>dieciséis, veinticinco</i>. From 31 on with <b>y</b>: <i>treinta <b>y</b> uno, noventa <b>y</b> nueve</i> (only between tens and units!).</li>
+<li><b>uno</b> becomes <b>un</b> before a masculine noun and <b>una</b> before a feminine one: <i>veintiún años, treinta y una personas</i>.</li>
+<li><b>100 = cien</b>, but 101–199 = <b>ciento</b> …: <i>ciento uno, ciento cincuenta</i> (never »ciento y«).</li>
+<li>200–900 agree with the noun: <i>doscient<b>os</b> euros, doscient<b>as</b> personas</i>. Irregular: <b>quinientos</b> (500), <b>setecientos</b> (700), <b>novecientos</b> (900).</li>
+<li><b>mil</b> = 1,000 (never »un mil«), <i>dos mil</i>. <b>un millón de</b> + noun: <i>un millón de personas</i>.</li>
+<li>Years are read as normal numbers: 1995 = <i>mil novecientos noventa y cinco</i>, 2025 = <i>dos mil veinticinco</i>.</li>
+<li>Spain writes decimals with a comma and thousands with a point: <i>1.500,50 €</i>.</li>
+</ul>
+<h4>Time</h4>
+<p><i>¿Qué hora es?</i> – <b>Es la una</b> (1:00) · <b>Son las dos</b> (2:00) · <i>Son las tres <b>y cuarto</b></i> (3:15) · <i>Son las cuatro <b>y media</b></i> (4:30) · <i>Son las seis <b>menos cuarto</b></i> (5:45) · <i>a las ocho</i> (at eight).</p>
+<h4>Ordinals</h4>
+<p><i>primero, segundo, tercero, cuarto, quinto, sexto, séptimo, octavo, noveno, décimo</i> – before a masculine noun: <b>primer</b> piso, <b>tercer</b> día. Dates use cardinal numbers: <i>el cinco de mayo</i> (but often <i>el primero de mayo</i>).</p>`,
+    ex: [
+      { t: 'gap', q: "15 = ___", a: ["quince"], ex: "15 = quince." },
+      { t: 'gap', q: "17 = ___", a: ["diecisiete"], ex: "16–19: one word with dieci-." },
+      { t: 'gap', q: "22 = ___", a: ["veintidós"], ex: "21–29: one word; 22 has an accent." },
+      { t: 'gap', q: "26 = ___", a: ["veintiséis"], ex: "veintiséis (with accent)." },
+      { t: 'gap', q: "34 = ___", a: ["treinta y cuatro"], ex: "From 31 on: tens + y + units." },
+      { t: 'gap', q: "57 = ___", a: ["cincuenta y siete"], ex: "cincuenta y siete." },
+      { t: 'gap', q: "68 = ___", a: ["sesenta y ocho"], ex: "sesenta y ocho." },
+      { t: 'gap', q: "73 = ___", a: ["setenta y tres"], ex: "setenta y tres." },
+      { t: 'gap', q: "99 = ___", a: ["noventa y nueve"], ex: "noventa y nueve." },
+      { t: 'gap', q: "100 = ___", a: ["cien"], ex: "Exactly 100 = cien." },
+      { t: 'gap', q: "105 = ___", a: ["ciento cinco"], ex: "101–199 = ciento …" },
+      { t: 'gap', q: "500 = ___", a: ["quinientos"], ex: "Irregular: quinientos." },
+      { t: 'gap', q: "700 = ___", a: ["setecientos"], ex: "Irregular: setecientos." },
+      { t: 'gap', q: "1000 = ___", a: ["mil"], ex: "mil (never un mil)." },
+      { t: 'gap', q: "Tengo ___ años. (21)", a: ["veintiún"], ex: "Before a masculine noun: veintiún años." },
+      { t: 'gap', q: "Hay ___ personas. (200)", a: ["doscientas"], ex: "persona is feminine → doscientas." },
+      { t: 'gap', q: "Vivo en el ___ piso. (1st)", a: ["primer"], ex: "primero → primer before a masculine noun." },
+      { t: 'gap', q: "Es la ___ calle a la derecha. (3rd)", a: ["tercera"], ex: "calle is feminine → tercera." },
+      { t: 'mc', q: "1:00 → ___", o: ["Es la una.", "Son las una.", "Es uno."], c: 0, ex: "Only for one o'clock: es la una." },
+      { t: 'mc', q: "3:30 → Son las tres y ___.", o: ["media", "medio", "treinta y"], c: 0, ex: "y media = half past." },
+      { t: 'mc', q: "5:45 → Son las seis ___ cuarto.", o: ["menos", "y", "para"], c: 0, ex: "menos cuarto = quarter to." },
+      { t: 'mc', q: "150 € → ___ euros", o: ["ciento cincuenta", "cien cincuenta", "ciento y cincuenta"], c: 0, ex: "ciento + cincuenta, no y." },
+      { t: 'mc', q: "1995 → ___", o: ["mil novecientos noventa y cinco", "diecinueve noventa y cinco", "un mil nuevecientos noventa y cinco"], c: 0, ex: "Years are read as one number; 900 = novecientos." },
+      { t: 'mc', q: "There are a million people. → Hay ___ personas.", o: ["un millón de", "un millón", "mil millones"], c: 0, ex: "un millón de + noun." },
+      { t: 'fix', q: "Tengo veinte y cinco años.", a: ["Tengo veinticinco años."], ex: "21–29 are written as one word." },
+      { t: 'fix', q: "Cuesta un mil euros.", a: ["Cuesta mil euros."], ex: "mil, never un mil." },
+      { t: 'fix', q: "Hay cien y diez personas.", a: ["Hay ciento diez personas."], ex: "110 = ciento diez." },
+      { t: 'tr', q: "It's half past two.", a: ["Son las dos y media."], ex: "Son las dos y media." },
+      { t: 'tr', q: "I'm thirty-two years old.", a: ["Tengo treinta y dos años.", "Yo tengo treinta y dos años."], ex: "Age with tener." },
+      { t: 'tr', q: "It costs twenty euros.", a: ["Cuesta veinte euros.", "Son veinte euros."], ex: "costar: cuesta." },
+    ]
+  },
+  {
     id: 'gender-articles', group: 'basics', title: 'Gender & articles (el, la, un, una)', level: 'A1',
     explain: `
 <p>Every Spanish noun is <b>masculine</b> or <b>feminine</b> – learn each noun together with its article.</p>
