@@ -353,6 +353,8 @@ legend { font-weight: 600; font-size: .9rem; padding: 0 6px; }
 .accent-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .acc { min-width: 40px; min-height: 38px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; font: 600 1.05rem system-ui; cursor: pointer; touch-action: manipulation; }
 .acc:hover { border-color: var(--primary); }
+.acc-shift { color: var(--muted); }
+.accent-bar.upper .acc-shift { background: var(--primary); border-color: var(--primary); color: #fff; }
 
 /* Hinweis der Antwortprüfung */
 .hint { margin-top: 8px; font-size: .92rem; font-weight: 600; color: var(--warn); }

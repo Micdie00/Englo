@@ -399,7 +399,8 @@ function textInput(placeholder = 'Deine Antwort …', value = '', multiline = fa
     ? `<textarea ${attrs} rows="3">${esc(value)}</textarea>`
     : `<input ${attrs} value="${esc(value)}" enterkeyhint="done">`;
   // Sonderzeichen zum Antippen (z. B. á é ñ ¿ für Spanisch)
-  const keys = course.accents ? `<div class="accent-bar" aria-label="Sonderzeichen">${course.accents.map(ch => `<button type="button" class="acc" data-ins="${ch}" tabindex="-1">${ch}</button>`).join('')}</div>` : '';
+  // ⇧ schaltet auf Großbuchstaben (Á É Ñ …) um – nach einem Zeichen wieder klein, wie am Handy.
+  const keys = course.accents ? `<div class="accent-bar" aria-label="Sonderzeichen"><button type="button" class="acc acc-shift" data-shift tabindex="-1" aria-label="Großbuchstaben" aria-pressed="false">⇧</button>${course.accents.map(ch => `<button type="button" class="acc" data-ins="${ch}" tabindex="-1">${ch}</button>`).join('')}</div>` : '';
   return field + keys;
 }
 
@@ -410,7 +411,17 @@ function textInput(placeholder = 'Deine Antwort …', value = '', multiline = fa
 let composing = false;
 document.addEventListener('compositionstart', () => { composing = true; });
 document.addEventListener('compositionend', () => { composing = false; });
+function setShift(bar, on) {
+  bar.classList.toggle('upper', on);
+  bar.querySelector('[data-shift]')?.setAttribute('aria-pressed', on);
+  bar.querySelectorAll('[data-ins]').forEach(k => {
+    const ch = on ? k.dataset.ins.toUpperCase() : k.dataset.ins.toLowerCase();
+    k.dataset.ins = ch; k.textContent = ch;
+  });
+}
 document.addEventListener('pointerdown', e => {
+  const sh = e.target.closest('[data-shift]');
+  if (sh) { e.preventDefault(); const bar = sh.closest('.accent-bar'); setShift(bar, !bar.classList.contains('upper')); return; }
   const b = e.target.closest('[data-ins]');
   if (!b) return;
   e.preventDefault();
@@ -431,6 +442,8 @@ document.addEventListener('pointerdown', e => {
     inp.setRangeText(ch, a, z, 'end');
     inp.dispatchEvent(new Event('input', { bubbles: true }));
   }
+  const bar = b.closest('.accent-bar');
+  if (bar?.classList.contains('upper')) setShift(bar, false);
 });
 
 // Hinweise der Antwortprüfung (Spanisch: Akzente, Artikel)
