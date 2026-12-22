@@ -8,7 +8,7 @@ const DEFAULT_SETTINGS = {
   sessionLen: 20,      // Fragen pro Runde
   newPerSession: 8,    // neue Wörter pro Runde
   voice: '',
-  rate: 0.95,
+  tempo: 1,            // Sprechtempo (ersetzt das alte „rate“ vom Schieberegler, das leicht versehentlich verstellt wurde)
   modes: { type: true, mc: true, listen: true, speak: true },
   theme: 'auto',
   course: 'en',        // aktiver Kurs (Zielsprache)

@@ -852,7 +852,7 @@ async function renderSettings() {
   <section class="card form">
     <h2>Aussprache ${course.flag}</h2>
     <label>Stimme<select id="voice"><option value="">${esc(course.voiceHint)}</option>${voices.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === s[voiceKey] ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
-    <label>Sprechtempo <span id="rate-val">${s.rate.toFixed(2)}</span><input type="range" id="rate" min="0.5" max="1.3" step="0.05" value="${s.rate}"></label>
+    <div>Sprechtempo<br><div class="course-switch" role="group" aria-label="Sprechtempo">${[[0.75, '🐢 Langsam'], [1, 'Normal'], [1.2, '🐇 Schnell']].map(([v, l]) => `<button type="button" class="cs-btn ${v === s.tempo ? 'active' : ''}" data-tempo="${v}" aria-pressed="${v === s.tempo}">${l}</button>`).join('')}</div></div>
     <label class="check"><input type="checkbox" id="autoSpeak" ${s.autoSpeak !== false ? 'checked' : ''}> Lösung automatisch vorlesen</label>
     <button class="btn" id="test-voice">🔊 Stimme testen</button>
   </section>
@@ -889,8 +889,11 @@ async function renderSettings() {
     store.setSetting(store.courseKey('newLevels', course.id), chosen);
   }));
   $('#voice').addEventListener('change', e => { store.setSetting(voiceKey, e.target.value); speak(course.voiceTest); });
-  $('#rate').addEventListener('input', e => { $('#rate-val').textContent = (+e.target.value).toFixed(2); });
-  $('#rate').addEventListener('change', e => store.setSetting('rate', +e.target.value));
+  $$('[data-tempo]').forEach(b => b.addEventListener('click', () => {
+    store.setSetting('tempo', +b.dataset.tempo);
+    $$('[data-tempo]').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b); });
+    speak(course.voiceTest);
+  }));
   $('#autoSpeak').addEventListener('change', e => store.setSetting('autoSpeak', e.target.checked));
   $('#test-voice').addEventListener('click', () => speak(course.testSentence));
   $('#theme').addEventListener('change', e => { store.setSetting('theme', e.target.value); applyTheme(); });

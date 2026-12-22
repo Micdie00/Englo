@@ -43,7 +43,7 @@ export function speak(text, rate) {
   const u = new SpeechSynthesisUtterance(text);
   const v = pickVoice();
   if (v) { u.voice = v; u.lang = v.lang; } else u.lang = langs[0];
-  u.rate = rate ?? settings().rate ?? 0.95;
+  u.rate = rate ?? settings().tempo ?? 1;
   synth.speak(u);
 }
 
