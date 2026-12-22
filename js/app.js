@@ -393,14 +393,34 @@ function renderSession() {
 
 function setActions(html) { $('#actions').innerHTML = html; }
 
+// Eigene Bildschirmtastatur: am Handy öffnet sich die Systemtastatur nicht immer von selbst.
+// Auf Touch-Geräten standardmäßig an; die Wahl gilt nur für dieses Gerät (nicht synchronisiert).
+const KB_KEY = 'sprachen-tastatur';
+const KB_ROWS = ['qwertzuiop', 'asdfghjkl', 'yxcvbnm'];
+function ownKeyboard() {
+  const v = localStorage.getItem(KB_KEY);
+  return v ? v === 'app' : matchMedia('(pointer: coarse)').matches;
+}
+const kbToggleLabel = on => on ? '⌨️ Handy-Tastatur verwenden' : '🔤 Tastatur in der App einblenden';
+
 function textInput(placeholder = 'Deine Antwort …', value = '', multiline = false) {
-  const attrs = `id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${course.lang}" placeholder="${esc(placeholder)}"`;
+  const own = !!course.accents && ownKeyboard();
+  const attrs = `${own ? 'inputmode="none" ' : ''}id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="${course.lang}" placeholder="${esc(placeholder)}"`;
   const field = multiline
     ? `<textarea ${attrs} rows="3">${esc(value)}</textarea>`
     : `<input ${attrs} value="${esc(value)}" enterkeyhint="done">`;
   // Sonderzeichen zum Antippen (z. B. á é ñ ¿ für Spanisch)
   // ⇧ schaltet auf Großbuchstaben (Á É Ñ …) um – nach einem Zeichen wieder klein, wie am Handy.
-  const keys = course.accents ? `<div class="accent-bar" aria-label="Sonderzeichen"><button type="button" class="acc acc-shift" data-shift tabindex="-1" aria-label="Großbuchstaben" aria-pressed="false">⇧</button>${course.accents.map(ch => `<button type="button" class="acc" data-ins="${ch}" tabindex="-1">${ch}</button>`).join('')}</div>` : '';
+  const key = ch => `<button type="button" class="acc" data-ins="${ch}" tabindex="-1">${ch}</button>`;
+  const back = '<button type="button" class="acc kb-wide" data-back tabindex="-1" aria-label="Löschen">⌫</button>';
+  const keys = course.accents ? `<div class="keys${own ? ' full' : ''}">
+    <div class="accent-bar" aria-label="Sonderzeichen"><button type="button" class="acc acc-shift" data-shift tabindex="-1" aria-label="Großbuchstaben" aria-pressed="false">⇧</button>${course.accents.map(key).join('')}</div>
+    <div class="kb" aria-label="Tastatur">
+      ${KB_ROWS.map((r, i) => `<div class="kb-row">${[...r].map(key).join('')}${i === 2 ? back : ''}</div>`).join('')}
+      <div class="kb-row">${key(',')}<button type="button" class="acc kb-space" data-ins=" " tabindex="-1">Leerzeichen</button>${key('.')}${key('?')}${key('!')}</div>
+    </div>
+    <button type="button" class="kb-toggle" data-kb tabindex="-1">${kbToggleLabel(own)}</button>
+  </div>` : '';
   return field + keys;
 }
 
@@ -411,18 +431,54 @@ function textInput(placeholder = 'Deine Antwort …', value = '', multiline = fa
 let composing = false;
 document.addEventListener('compositionstart', () => { composing = true; });
 document.addEventListener('compositionend', () => { composing = false; });
+function deleteBack(inp) {
+  const z = inp.selectionEnd;
+  const a = inp.selectionStart === z ? Math.max(0, z - 1) : inp.selectionStart;
+  if (a === z) return;
+  inp.setRangeText('', a, z, 'end');
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+}
+// ⌫ gedrückt halten löscht weiter
+let repeatTimer = 0;
+function startRepeat(inp) {
+  clearTimeout(repeatTimer);
+  const step = () => {
+    if (!inp.isConnected || inp.readOnly) return;
+    deleteBack(inp);
+    repeatTimer = setTimeout(step, 70);
+  };
+  repeatTimer = setTimeout(step, 450);
+}
+for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => clearTimeout(repeatTimer));
+
+// Zwischen App-Tastatur und Systemtastatur wechseln. Bewusst bei „click“: nur nach einem
+// echten Tippen darf focus() am Handy die Systemtastatur öffnen.
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-kb]');
+  const inp = $('#ans');
+  if (!t || !inp) return;
+  const own = !t.closest('.keys').classList.contains('full');
+  localStorage.setItem(KB_KEY, own ? 'app' : 'system');
+  t.closest('.keys').classList.toggle('full', own);
+  t.textContent = kbToggleLabel(own);
+  inp.blur();
+  if (own) inp.setAttribute('inputmode', 'none'); else inp.removeAttribute('inputmode');
+  inp.focus();
+});
+
 function setShift(bar, on) {
   bar.classList.toggle('upper', on);
   bar.querySelector('[data-shift]')?.setAttribute('aria-pressed', on);
   bar.querySelectorAll('[data-ins]').forEach(k => {
     const ch = on ? k.dataset.ins.toUpperCase() : k.dataset.ins.toLowerCase();
+    if (ch === k.dataset.ins) return; // Satzzeichen, Leerzeichen
     k.dataset.ins = ch; k.textContent = ch;
   });
 }
 document.addEventListener('pointerdown', e => {
   const sh = e.target.closest('[data-shift]');
-  if (sh) { e.preventDefault(); const bar = sh.closest('.accent-bar'); setShift(bar, !bar.classList.contains('upper')); return; }
-  const b = e.target.closest('[data-ins]');
+  if (sh) { e.preventDefault(); const bar = sh.closest('.keys'); setShift(bar, !bar.classList.contains('upper')); return; }
+  const b = e.target.closest('[data-ins], [data-back]');
   if (!b) return;
   e.preventDefault();
   const inp = $('#ans');
@@ -434,6 +490,7 @@ document.addEventListener('pointerdown', e => {
     inp.focus();
     inp.setSelectionRange(pos, pos);
   }
+  if (b.hasAttribute('data-back')) { deleteBack(inp); startRepeat(inp); return; }
   const ch = b.dataset.ins;
   let ok = false;
   try { ok = document.execCommand('insertText', false, ch); } catch { ok = false; }
@@ -442,7 +499,7 @@ document.addEventListener('pointerdown', e => {
     inp.setRangeText(ch, a, z, 'end');
     inp.dispatchEvent(new Event('input', { bubbles: true }));
   }
-  const bar = b.closest('.accent-bar');
+  const bar = b.closest('.keys');
   if (bar?.classList.contains('upper')) setShift(bar, false);
 });
 

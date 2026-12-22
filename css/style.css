@@ -354,10 +354,23 @@ legend { font-weight: 600; font-size: .9rem; padding: 0 6px; }
 .acc { min-width: 40px; min-height: 38px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; font: 600 1.05rem system-ui; cursor: pointer; touch-action: manipulation; }
 .acc:hover { border-color: var(--primary); }
 .acc-shift { color: var(--muted); }
-.accent-bar.upper .acc-shift { background: var(--primary); border-color: var(--primary); color: #fff; }
+.keys.upper .acc-shift { background: var(--primary); border-color: var(--primary); color: #fff; }
 
 /* Hinweis der Antwortprüfung */
 .hint { margin-top: 8px; font-size: .92rem; font-weight: 600; color: var(--warn); }
 
 /* Übersetzung unter dem Beispielsatz */
 .ex-tr { display: block; font-style: normal; font-size: .82rem; color: var(--muted); margin-top: 2px; }
+
+/* Bildschirmtastatur in der App (Spanisch) */
+.kb { display: none; }
+.keys.full .kb { display: grid; gap: 6px; margin-top: 6px; }
+.keys.full .accent-bar { gap: 4px; flex-wrap: nowrap; }
+.kb-row { display: flex; gap: 4px; justify-content: center; }
+.keys.full .acc { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0; user-select: none; -webkit-user-select: none; }
+.keys.full .kb-row .acc { max-width: 60px; }
+.keys.full .kb-row .kb-wide { flex-grow: 1.6; max-width: 96px; }
+.keys.full .kb-row .kb-space { flex-grow: 5; max-width: 300px; font-size: .85rem; color: var(--muted); }
+.kb-toggle { border: 0; background: none; color: var(--muted); font: inherit; font-size: .85rem; padding: 10px 0 2px; cursor: pointer; }
+.kb-toggle:hover { color: var(--primary); }
+#ans[readonly] ~ .keys { display: none; }
